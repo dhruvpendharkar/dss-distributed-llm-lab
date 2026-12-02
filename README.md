@@ -1,4 +1,4 @@
-# Modal Distributed LLM Lab
+# DSS Distributed LLM Lab
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch FSDP](https://img.shields.io/badge/PyTorch-FSDP%20%7C%20NCCL-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/docs/stable/fsdp.html)
