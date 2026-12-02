@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 490" width="1040" height="490" role="img" aria-label="How Modal Abstractions Map to PyTorch Distributed and vLLM">
+  <defs>
+    <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <style>
+      .bg { fill: #0f172a; }
+      .box { fill: #1e293b; stroke: #334155; stroke-width: 1.5; rx: 12; }
+      .inner { fill: #0f172a; stroke: #475569; stroke-width: 1.2; rx: 8; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #f8fafc; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; fill: #94a3b8; }
+      .hdr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #f8fafc; }
+      .code { font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; fill: #38bdf8; }
+      .code-g { font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; fill: #4ade80; }
+      .code-y { font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; fill: #fbbf24; }
+      .txt { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #cbd5e1; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1040" height="490" rx="16"/>
+  <text x="32" y="40" class="title">How Modal Infrastructure Aligns with PyTorch Distributed &amp; vLLM</text>
+  <text x="32" y="62" class="sub">From your laptop CLI to single-node multi-GPU FSDP, multi-node `@modal.clustered` RDMA training, and shared cloud Volumes.</text>
+
+  <!-- Left: Laptop -->
+  <rect x="28" y="92" width="214" height="258" class="box"/>
+  <text x="44" y="118" class="hdr">Your Laptop (Local)</text>
+  <text x="44" y="138" class="code">@app.local_entrypoint()</text>
+
+  <rect x="44" y="154" width="182" height="58" class="inner"/>
+  <text x="54" y="175" class="code-g">$ modal run starters/</text>
+  <text x="54" y="191" class="code-g">  02_grpo_rlvr_gsm8k.py</text>
+  <text x="54" y="205" class="txt">Mounts local `src/` code</text>
+
+  <rect x="44" y="226" width="182" height="106" class="inner"/>
+  <text x="54" y="248" class="hdr" font-size="12">Modal Control Plane</text>
+  <text x="54" y="268" class="txt">• Builds/caches `Image`</text>
+  <text x="54" y="286" class="txt">• Injects `Secrets` (HF/W&amp;B)</text>
+  <text x="54" y="304" class="txt">• Streams rank-0 logs live</text>
+  <text x="54" y="322" class="txt">• Auto-stops on finish ($0)</text>
+
+  <!-- Arrow Laptop -> Modal Cloud -->
+  <line x1="242" y1="200" x2="278" y2="200" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr3)"/>
+
+  <!-- Top Right: Topology A (Single-Node Multi-GPU) -->
+  <rect x="284" y="92" width="352" height="258" class="box" stroke="#38bdf8"/>
+  <text x="300" y="118" class="hdr">Mode A: Single-Node Multi-GPU (Default)</text>
+  <text x="300" y="137" class="code">@app.function(gpu="L40S:2", volumes=...)</text>
+
+  <rect x="300" y="152" width="320" height="30" rx="6" fill="#0c4a6e"/>
+  <text x="460" y="171" text-anchor="middle" class="code-y">torchrun --standalone --nproc_per_node=2</text>
+
+  <rect x="300" y="192" width="152" height="82" class="inner" stroke="#38bdf8"/>
+  <text x="312" y="212" class="code">GPU 0 (cuda:0)</text>
+  <text x="312" y="230" class="txt">RANK=0, LOCAL=0</text>
+  <text x="312" y="246" class="txt">FSDP Shard 0 / TP 0</text>
+  <text x="312" y="262" class="code-g">Logs + Saves Ckpt</text>
+
+  <rect x="468" y="192" width="152" height="82" class="inner" stroke="#818cf8"/>
+  <text x="480" y="212" class="code">GPU 1 (cuda:1)</text>
+  <text x="480" y="230" class="txt">RANK=1, LOCAL=1</text>
+  <text x="480" y="246" class="txt">FSDP Shard 1 / TP 1</text>
+  <text x="480" y="262" class="txt">Syncs via NCCL</text>
+
+  <rect x="300" y="284" width="320" height="50" rx="6" fill="#172554" stroke="#3b82f6"/>
+  <text x="460" y="305" text-anchor="middle" class="txt" font-weight="700">Intra-Node NCCL (NVLink / PCIe P2P)</text>
+  <text x="460" y="323" text-anchor="middle" class="txt">Used by Starters 01–04, Custom Templates &amp; verl</text>
+
+  <!-- Far Right: Topology B (Multi-Node Clustered) -->
+  <rect x="656" y="92" width="356" height="258" class="box" stroke="#a78bfa"/>
+  <text x="672" y="118" class="hdr">Mode B: Multi-Node Clustered</text>
+  <text x="672" y="137" class="code">@modal.clustered(size=2, rdma=True)</text>
+
+  <rect x="672" y="152" width="324" height="30" rx="6" fill="#2e1065"/>
+  <text x="834" y="171" text-anchor="middle" class="code-y">cluster = modal.Cluster.from_context()</text>
+
+  <rect x="672" y="192" width="154" height="82" class="inner" stroke="#a78bfa"/>
+  <text x="684" y="212" class="code">Container Rank 0</text>
+  <text x="684" y="230" class="txt">--node-rank=0</text>
+  <text x="684" y="246" class="txt">MASTER_ADDR=ip[0]</text>
+  <text x="684" y="262" class="txt">GPUs 0..N-1 (FSDP)</text>
+
+  <rect x="842" y="192" width="154" height="82" class="inner" stroke="#a78bfa"/>
+  <text x="854" y="212" class="code">Container Rank 1</text>
+  <text x="854" y="230" class="txt">--node-rank=1</text>
+  <text x="854" y="246" class="txt">MASTER_ADDR=ip[0]</text>
+  <text x="854" y="262" class="txt">GPUs N..2N-1 (FSDP)</text>
+
+  <rect x="672" y="284" width="324" height="50" rx="6" fill="#2e1065" stroke="#a78bfa"/>
+  <text x="834" y="305" text-anchor="middle" class="txt" font-weight="700">Inter-Node RDMA (InfiniBand / RoCE)</text>
+  <text x="834" y="323" text-anchor="middle" class="txt">Pair with HYBRID_SHARD (FSDP intra, DDP inter)</text>
+
+  <!-- Bottom: Persistent Shared Volumes -->
+  <rect x="28" y="370" width="984" height="96" class="box" stroke="#4ade80"/>
+  <text x="48" y="396" class="hdr" fill="#4ade80">Persistent Modal Volumes (Shared Across ALL Training &amp; Inference Jobs)</text>
+
+  <rect x="48" y="410" width="460" height="42" class="inner" stroke="#4ade80"/>
+  <text x="62" y="428" class="code-g">/hf-cache  (club-llm-hf-cache)</text>
+  <text x="62" y="445" class="txt">Caches Qwen weights, tokenizers, GSM8K &amp; vLLM graphs</text>
+
+  <rect x="530" y="410" width="462" height="42" class="inner" stroke="#4ade80"/>
+  <text x="544" y="428" class="code-g">/checkpoints  (club-llm-checkpoints)</text>
+  <text x="544" y="445" class="txt">SFT -&gt; GRPO/PPO -&gt; vLLM eval chain (`reload()` before read, `commit()` after write)</text>
+</svg>

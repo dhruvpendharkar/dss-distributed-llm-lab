@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Data, checkpoints, and local logs
+checkpoints/
+outputs/
+wandb/
+logs/
+*.jsonl
+*.parquet
+*.pt
+*.bin
+*.safetensors
+
+# Environment & secrets (NEVER commit tokens!)
+.env
+.env.local
+
+# OS & Editors
+.DS_Store
+.vscode/
+.idea/

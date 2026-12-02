@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modal-distributed-llm-lab"
+version = "0.1.0"
+description = "Educational repository for distributed LLM training (SFT, GRPO/RLVR, PPO) and Tensor-Parallel inference on Modal"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "modal>=1.0.0",
+]
+
+[project.optional-dependencies]
+train = [
+    "torch>=2.5.0",
+    "transformers>=4.46.0",
+    "datasets>=3.0.0",
+    "accelerate>=1.0.0",
+    "wandb>=0.18.0",
+    "huggingface_hub[hf_transfer]>=0.26.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.7.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["src*", "modal_infra*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

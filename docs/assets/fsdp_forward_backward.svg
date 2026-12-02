@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 430" width="1040" height="430" role="img" aria-label="FSDP Layer-by-Layer AllGather Forward and ReduceScatter Backward Lifecycle">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <style>
+      .bg { fill: #0f172a; }
+      .card { fill: #1e293b; stroke: #334155; stroke-width: 1.5; rx: 10; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #f8fafc; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; fill: #94a3b8; }
+      .step-num { font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #38bdf8; }
+      .step-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 700; fill: #f1f5f9; }
+      .tiny { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; fill: #cbd5e1; }
+      .code { font-family: "SFMono-Regular", Consolas, monospace; font-size: 10.5px; font-weight: 700; fill: #0f172a; }
+      .comm { font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #fbbf24; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1040" height="430" rx="16"/>
+  <text x="32" y="40" class="title">How PyTorch FSDP Executes One Transformer Layer (Forward + Backward)</text>
+  <text x="32" y="62" class="sub">Each Transformer decoder block is wrapped as its own FSDP unit via `transformer_auto_wrap_policy` so only ONE layer is materialized at a time.</text>
+
+  <!-- Step 1: Sharded at Rest -->
+  <rect x="28" y="90" width="176" height="250" class="card"/>
+  <text x="42" y="114" class="step-num">STEP 1 · AT REST</text>
+  <text x="42" y="134" class="step-title">Sharded Weights</text>
+  <rect x="44" y="152" width="144" height="36" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="52" y="174" class="tiny">GPU 0:</text>
+  <rect x="98" y="159" width="42" height="22" rx="4" fill="#38bdf8"/><text x="119" y="174" text-anchor="middle" class="code">W[0]</text>
+  <rect x="44" y="198" width="144" height="36" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="52" y="220" class="tiny">GPU 1:</text>
+  <rect x="140" y="205" width="42" height="22" rx="4" fill="#818cf8"/><text x="161" y="220" text-anchor="middle" class="code">W[1]</text>
+  <text x="42" y="260" class="tiny">Each GPU holds only</text>
+  <text x="42" y="276" class="tiny">1/N of Layer i's weights</text>
+  <text x="42" y="292" class="tiny">and optimizer states.</text>
+
+  <line x1="204" y1="215" x2="230" y2="215" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: AllGather + Forward -->
+  <rect x="234" y="90" width="186" height="250" class="card" stroke="#38bdf8"/>
+  <text x="248" y="114" class="step-num">STEP 2 · FORWARD</text>
+  <text x="248" y="134" class="step-title">AllGather + Compute</text>
+  <rect x="248" y="148" width="158" height="22" rx="4" fill="#451a03" stroke="#f59e0b"/>
+  <text x="327" y="163" text-anchor="middle" class="comm">NCCL AllGather(W)</text>
+
+  <rect x="248" y="180" width="158" height="34" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="255" y="201" class="tiny">GPU 0:</text>
+  <rect x="298" y="186" width="48" height="22" rx="4" fill="#38bdf8"/><text x="322" y="201" text-anchor="middle" class="code">W[0]</text>
+  <rect x="350" y="186" width="48" height="22" rx="4" fill="#818cf8"/><text x="374" y="201" text-anchor="middle" class="code">W[1]</text>
+
+  <rect x="248" y="222" width="158" height="34" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="255" y="243" class="tiny">GPU 1:</text>
+  <rect x="298" y="228" width="48" height="22" rx="4" fill="#38bdf8"/><text x="322" y="243" text-anchor="middle" class="code">W[0]</text>
+  <rect x="350" y="228" width="48" height="22" rx="4" fill="#818cf8"/><text x="374" y="243" text-anchor="middle" class="code">W[1]</text>
+
+  <text x="248" y="276" class="tiny">Compute y = Layer_i(x)</text>
+  <text x="248" y="294" class="tiny">on each GPU's local batch,</text>
+  <text x="248" y="312" class="tiny">then FREE foreign shards!</text>
+
+  <line x1="420" y1="215" x2="446" y2="215" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: Backward AllGather -->
+  <rect x="450" y="90" width="180" height="250" class="card"/>
+  <text x="464" y="114" class="step-num">STEP 3 · BACKWARD</text>
+  <text x="464" y="134" class="step-title">AllGather + dW</text>
+  <rect x="464" y="148" width="152" height="22" rx="4" fill="#451a03" stroke="#f59e0b"/>
+  <text x="540" y="163" text-anchor="middle" class="comm">NCCL AllGather(W)</text>
+
+  <rect x="464" y="180" width="152" height="34" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="472" y="201" class="tiny">GPU 0:</text>
+  <rect x="518" y="186" width="90" height="22" rx="4" fill="#fbbf24"/><text x="563" y="201" text-anchor="middle" class="code">dW_local_0</text>
+
+  <rect x="464" y="222" width="152" height="34" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="472" y="243" class="tiny">GPU 1:</text>
+  <rect x="518" y="228" width="90" height="22" rx="4" fill="#fb923c"/><text x="563" y="243" text-anchor="middle" class="code">dW_local_1</text>
+
+  <text x="464" y="276" class="tiny">Prefetched via</text>
+  <text x="464" y="292" class="tiny">`BACKWARD_PRE` while</text>
+  <text x="464" y="308" class="tiny">layer i+1 computes!</text>
+
+  <line x1="630" y1="215" x2="656" y2="215" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 4: ReduceScatter -->
+  <rect x="660" y="90" width="176" height="250" class="card" stroke="#fbbf24"/>
+  <text x="674" y="114" class="step-num">STEP 4 · SYNC GRADS</text>
+  <text x="674" y="134" class="step-title">ReduceScatter</text>
+  <rect x="674" y="148" width="148" height="22" rx="4" fill="#451a03" stroke="#f59e0b"/>
+  <text x="748" y="163" text-anchor="middle" class="comm">ReduceScatter(dW)</text>
+
+  <rect x="674" y="180" width="148" height="34" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="682" y="201" class="tiny">GPU 0:</text>
+  <rect x="728" y="186" width="84" height="22" rx="4" fill="#facc15"/><text x="770" y="201" text-anchor="middle" class="code">avg dW[0]</text>
+
+  <rect x="674" y="222" width="148" height="34" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="682" y="243" class="tiny">GPU 1:</text>
+  <rect x="728" y="228" width="84" height="22" rx="4" fill="#facc15"/><text x="770" y="243" text-anchor="middle" class="code">avg dW[1]</text>
+
+  <text x="674" y="276" class="tiny">Averages gradients AND</text>
+  <text x="674" y="292" class="tiny">keeps only each GPU's</text>
+  <text x="674" y="308" class="tiny">1/N slice (skipped on</text>
+  <text x="674" y="324" class="tiny">`model.no_sync()`!)</text>
+
+  <line x1="836" y1="215" x2="862" y2="215" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 5: Local Optimizer Update -->
+  <rect x="866" y="90" width="146" height="250" class="card" stroke="#4ade80"/>
+  <text x="880" y="114" class="step-num">STEP 5 · UPDATE</text>
+  <text x="880" y="134" class="step-title">Local AdamW</text>
+
+  <rect x="880" y="160" width="118" height="34" rx="6" fill="#0f172a" stroke="#4ade80"/>
+  <text x="939" y="181" text-anchor="middle" class="tiny" fill="#4ade80">GPU 0: W[0] -= lr*g</text>
+
+  <rect x="880" y="206" width="118" height="34" rx="6" fill="#0f172a" stroke="#4ade80"/>
+  <text x="939" y="227" text-anchor="middle" class="tiny" fill="#4ade80">GPU 1: W[1] -= lr*g</text>
+
+  <text x="880" y="268" class="tiny">Zero extra comms!</text>
+  <text x="880" y="284" class="tiny">Each GPU updates</text>
+  <text x="880" y="300" class="tiny">its own 1/N shard</text>
+  <text x="880" y="316" class="tiny">independently.</text>
+
+  <!-- Footer callout -->
+  <rect x="28" y="356" width="984" height="52" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="46" y="378" class="step-title" fill="#38bdf8">Why HYBRID_SHARD shines on Multi-Node Modal (`@modal.clustered`):</text>
+  <text x="46" y="398" class="tiny">AllGather &amp; ReduceScatter stay INSIDE each node over fast NVLink, while only a single gradient AllReduce crosses nodes over RDMA!</text>
+</svg>
