@@ -7,7 +7,7 @@
 [![verl](https://img.shields.io/badge/RL%20Scaling-verl-F59E0B)](https://github.com/volcengine/verl)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **A hands-on, open-source learning repository for club members to master distributed LLM post-training (`SFT`, `GRPO + RLVR`, `PPO`) and Tensor-Parallel inference (`vLLM`) on cloud GPUs using [Modal](https://modal.com/).**
+> **A hands-on, open-source learning repository for DSS members to master distributed LLM post-training (`SFT`, `GRPO + RLVR`, `PPO`) and Tensor-Parallel inference (`vLLM`) on cloud GPUs using [Modal](https://modal.com/).**
 
 ---
 
@@ -69,7 +69,7 @@ flowchart LR
 
 ## Prerequisites & Setup (5 Minutes)
 
-Each club member uses their **own Modal account** (Modal includes free monthly starter compute credits — plenty for smoke tests and small Qwen runs!).
+DSS members should use their **own Modal account** (Modal includes free monthly starter compute credits — plenty for smoke tests and small Qwen runs!). However, a club wide account can also likely be configured and used.
 
 > Full illustrated walkthrough (including optional HuggingFace & Weights & Biases Secrets, inspecting Volumes, and avoiding runaway GPU costs): **[`docs/modal_setup_guide.md`](docs/modal_setup_guide.md)**.
 
